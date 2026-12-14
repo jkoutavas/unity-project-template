@@ -58,4 +58,28 @@ public class UnitTestCore {
         ge.Shrink();
         Assert.Equal(1, size);
     }
+
+    [Fact]
+    public void TestTwoEnginesAreIndependent() {
+        var first = new GameEngine();
+        var second = new GameEngine();
+
+        var firstSize = 0;
+        var secondSize = 0;
+        first.GetStore().AddStateChangeListener(state => state.size, (s) => {
+            firstSize = s;
+        });
+        second.GetStore().AddStateChangeListener(state => state.size, (s) => {
+            secondSize = s;
+        });
+
+        first.Grow();
+        Assert.Equal(2, firstSize);
+        Assert.Equal(1, secondSize);
+
+        second.Grow();
+        second.Grow();
+        Assert.Equal(2, firstSize);
+        Assert.Equal(3, secondSize);
+    }
 }

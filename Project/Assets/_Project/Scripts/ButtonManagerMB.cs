@@ -1,11 +1,17 @@
 using UnityEngine;
 
-using com.heynow.games;
-
 namespace com.heynow.project {
     public class ButtonManagerMB : MonoBehaviour {
-        public void OnGrowButtonPress() => GameEngine.Get().Grow();
+        public GameEngineMB gameEngine;
 
-        public void OnShrinkButtonPress() => GameEngine.Get().Shrink();
+        void Awake() {
+            if (gameEngine == null) {
+                gameEngine = FindObjectOfType<GameEngineMB>();
+            }
+        }
+
+        public void OnGrowButtonPress() => gameEngine.Engine.Grow();
+
+        public void OnShrinkButtonPress() => gameEngine.Engine.Shrink();
     }
 }
