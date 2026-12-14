@@ -6,7 +6,7 @@ namespace com.heynow.project {
 
         void Awake() {
             if (gameEngine == null) {
-                gameEngine = FindObjectOfType<GameEngineMB>();
+                gameEngine = FindFirstObjectByType<GameEngineMB>();
             }
         }
 
