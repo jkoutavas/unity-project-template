@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Xunit;
-using com.csutil.model.immutable;
 using com.heynow.games;
 
 namespace test;
@@ -148,46 +147,12 @@ public class GameEngineTests {
     }
 
     [Fact]
-    public void GrowAndShrinkStillWorkForTheUnitySampleScene() {
-        var ge = new GameEngine(1);
-        int size = 0;
-        ge.GetStore().AddStateChangeListener(state => state.size, s => { size = s; });
-        ge.Grow();
-        Assert.Equal(GameEngine.StartSize + 1, size);
-        ge.Shrink();
-        Assert.Equal(GameEngine.StartSize, size);
-        Assert.Throws<InvalidOperationException>(() => ge.GetRecording());
-    }
-
-    [Fact]
-    public void GrowAfterAMoveInvalidatesTheRecording() {
-        var ge = new GameEngine(1);
-        ge.MoveEast();
-        ge.Grow();
-        ge.MoveSouth();
-        ge.MoveWest();
-        ge.MoveNorth();
-        ge.MoveNorth();
-        ge.MoveWest();
-        var ex = Assert.Throws<InvalidOperationException>(() => ge.GetRecording());
-        Assert.Contains("no longer valid", ex.Message);
-    }
-
-    [Fact]
-    public void GrowWithNoMovesInvalidatesTheRecording() {
-        var ge = new GameEngine(1);
-        ge.Grow();
-        Assert.Throws<InvalidOperationException>(() => ge.GetRecording());
-    }
-
-    [Fact]
-    public void ShrinkAfterAWinInvalidatesTheRecording() {
-        var ge = PlayUntil(seedStart: 1, wantWin: true);
-        Assert.Equal(GameEngine.Status.Won, ge.GetState().status);
-        ge.Shrink();
-        Assert.Equal(4, ge.GetState().size);
-        Assert.Equal(GameEngine.Status.Won, ge.GetState().status);
-        Assert.Throws<InvalidOperationException>(() => ge.GetRecording());
+    public void StoreAndActionsAreNotPublic() {
+        Assert.Null(typeof(GameEngine).GetField("store"));
+        Assert.Null(typeof(GameEngine).GetMethod("GetStore"));
+        Assert.Null(typeof(GameEngine).GetMethod("Grow"));
+        Assert.Null(typeof(GameEngine).GetMethod("Shrink"));
+        Assert.Null(typeof(GameEngine).GetNestedType("Actions"));
     }
 
     [Fact]
