@@ -297,6 +297,27 @@ namespace com.heynow.project {
 
         // ---------- UI ----------
 
+        /// <summary>
+        /// "REPLAY - playing" while playing, "REPLAY - finished" once the last move
+        /// has been reached and its glide has ended, otherwise "REPLAY - paused".
+        /// </summary>
+        string ReplayBannerText() {
+            if (clock.IsPlaying) {
+                return "REPLAY - playing";
+            }
+            bool finalGlideDone = !replayStepPending && !board.IsGliding;
+            if (replay!.IsComplete && finalGlideDone) {
+                return "REPLAY - finished";
+            }
+            return "REPLAY - paused";
+        }
+
+        static string HowToPlayText() {
+            return "How to play: move the blue capsule onto the orange food to grow.\n"
+                + $"Reach size {GameEngine.WinSize} to win. Every {GameEngine.ShrinkEveryMoves} moves without eating, you shrink.\n"
+                + "Shrink to nothing and you lose. Bumping into the edge does not count as a move.";
+        }
+
         void RefreshUi() {
             bool replaying = replay != null;
             var state = replaying ? replay!.State : live.GetState();
@@ -309,7 +330,7 @@ namespace com.heynow.project {
             statusText.text = $"Size {state.size} of {GameEngine.WinSize}\nMoves before shrink: {movesLeft}\nMoves played: {state.moveCount}";
 
             if (replaying) {
-                bannerText.text = clock.IsPlaying ? "REPLAY - playing" : "REPLAY - paused";
+                bannerText.text = ReplayBannerText();
                 moveText.text = $"Move {replay!.CurrentStep} of {replay.TotalSteps}";
                 stepText.text = replay.CurrentStepInfo.Describe();
                 replayMessageText.text = replayError != "" ? replayError
@@ -333,6 +354,7 @@ namespace com.heynow.project {
                 b.gameObject.SetActive(!replaying);
             }
             keysHint.gameObject.SetActive(!replaying);
+            howToPlayText.gameObject.SetActive(!replaying);
 
             if (!replaying) {
                 var liveState = live.GetState();
@@ -355,7 +377,7 @@ namespace com.heynow.project {
             copyLabel.text = copiedMessage == "" ? "Copy Game State" : copiedMessage;
         }
 
-        Text copyLabel = null!, keysHint = null!;
+        Text copyLabel = null!, keysHint = null!, howToPlayText = null!;
 
         void BuildUi() {
             if (FindFirstObjectByType<EventSystem>() == null) {
@@ -378,7 +400,12 @@ namespace com.heynow.project {
             Place(title.rectTransform, 40f, -20f, 400f, 70f, top: true);
 
             banner = MakeImage("Replay banner", root, ReplayColor);
-            Place(banner.rectTransform, 0f, 0f, 1440f, 84f, top: true);
+            var bannerRt = banner.rectTransform;
+            bannerRt.anchorMin = new Vector2(0f, 1f);
+            bannerRt.anchorMax = new Vector2(1f, 1f);
+            bannerRt.pivot = new Vector2(0.5f, 1f);
+            bannerRt.anchoredPosition = Vector2.zero;
+            bannerRt.sizeDelta = new Vector2(0f, 84f);
             bannerText = MakeText("Replay banner text", banner.transform, "REPLAY", 46, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             Stretch(bannerText.rectTransform);
 
@@ -395,6 +422,10 @@ namespace com.heynow.project {
                 MakeButton("Down", root, "Down", 1060f, -520f, 110f, 90f, MoveSouth, ButtonColor),
                 MakeButton("Right", root, "Right", 1180f, -520f, 110f, 90f, MoveEast, ButtonColor),
             };
+            // Short how-to under the board, live play only.
+            howToPlayText = MakeText("How to play", root, HowToPlayText(), 28, Ink, TextAnchor.UpperLeft, FontStyle.Normal);
+            Place(howToPlayText.rectTransform, 110f, -700f, 820f, 190f, top: true);
+
             keysHint = MakeText("Keys hint", root, "Arrow keys or WASD", 26, Ink, TextAnchor.MiddleCenter, FontStyle.Normal);
             Place(keysHint.rectTransform, 940f, -615f, 350f, 36f, top: true);
 

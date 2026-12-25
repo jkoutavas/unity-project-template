@@ -74,10 +74,11 @@ Step 0 is the opening board. Going backwards rebuilds from the seed on a new eng
 
 Publish the GameEngine DLL (see below), then open `{clone-root}/Project` in Unity 6.3 LTS and open `Assets/Scenes/CapsuleScene.unity`. Press Play.
 
+- **How to play** is shown under the board during live play and hidden during a replay: move the blue capsule onto the orange food to grow. Reach size 5 to win. Every 6 moves without eating, you shrink. Shrink to nothing and you lose. Bumping into the edge does not count as a move.
 - Move with the arrow keys, WASD, or the on-screen Up, Left, Down and Right buttons. A move off the board nudges the capsule and shows a short message; nothing changes.
 - The panel shows the size, the moves left before the capsule shrinks, and the moves played. Winning and losing show a clear message.
 - **New Game** starts a fresh match on a new engine.
-- **Replay** is available once at least one move has been played, during or after a game. It returns to the opening board and walks through the same moves with the same food. A purple banner and background make it clear you are watching a replay, and live input is ignored.
+- **Replay** is available once at least one move has been played, during or after a game. It returns to the opening board and walks through the same moves with the same food. A purple banner and background make it clear you are watching a replay, and live input is ignored. The banner reads "REPLAY - playing" while it plays, "REPLAY - paused" when stopped before the end, and "REPLAY - finished" once the last move has been reached and its glide has ended.
 - The transport bar has Play/Pause, Step Back, Step Forward, a Speed button (1x, 2x, 0.5x), a scrubber for jumping to any move, "Move N of M" with a short description of the step, and **Exit Replay**, which returns to the live game exactly as it was. Space plays or pauses, Left and Right step, and Escape exits.
 - **Copy Game State** copies the recording JSON to the clipboard. **Paste Replay** plays back a recording JSON from the clipboard.
 - If a replay step fails, the message is shown and the replay stays on the last good step.
