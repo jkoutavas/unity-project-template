@@ -43,13 +43,18 @@ namespace com.heynow.games {
         public string ExpectedHash { get; }
         public string ActualHash { get; }
 
-        public ReplayHashMismatchException(int stepNumber, string expectedHash, string actualHash)
-            : base(stepNumber == 0
-                ? $"State hash mismatch at initial state before step #1: expected '{expectedHash}', got '{actualHash}'."
-                : $"State hash mismatch at step #{stepNumber}: expected '{expectedHash}', got '{actualHash}'.") {
+        public bool IsFinal { get; }
+
+        public ReplayHashMismatchException(int stepNumber, string expectedHash, string actualHash, bool isFinal = false)
+            : base(isFinal
+                ? $"Final state hash mismatch after step #{stepNumber}: expected '{expectedHash}', got '{actualHash}'."
+                : stepNumber == 0
+                    ? $"State hash mismatch at initial state before step #1: expected '{expectedHash}', got '{actualHash}'."
+                    : $"State hash mismatch at step #{stepNumber}: expected '{expectedHash}', got '{actualHash}'.") {
             StepNumber = stepNumber;
             ExpectedHash = expectedHash;
             ActualHash = actualHash;
+            IsFinal = isFinal;
         }
     }
 
@@ -145,6 +150,7 @@ namespace com.heynow.games {
                 throw new ReplayVersionMismatchException(recording.EngineVersion, GameEngine.Version);
             }
 
+            RequireHashes(recording);
             Reset();
         }
 
@@ -164,6 +170,7 @@ namespace com.heynow.games {
             }
 
             history.Add(new ReplayStepResult(0, null, Engine.GetState(), actual));
+            VerifyFinalHashIfComplete();
         }
 
         public ReplayStepResult StepForward() {
@@ -182,13 +189,21 @@ namespace com.heynow.games {
                 throw new ReplayIllegalMoveException(stepNumber, recorded.Direction, result.RejectReason ?? "Move rejected.");
             }
 
-            CurrentStep++;
             string actualHash = Engine.ComputeStateHash();
-            if (options.VerifyHashes && !string.IsNullOrEmpty(recorded.StateHash)
-                && !string.Equals(actualHash, recorded.StateHash, StringComparison.Ordinal)) {
-                throw new ReplayHashMismatchException(stepNumber, recorded.StateHash, actualHash);
+            try {
+                if (options.VerifyHashes
+                    && !string.Equals(actualHash, recorded.StateHash, StringComparison.Ordinal)) {
+                    throw new ReplayHashMismatchException(stepNumber, recorded.StateHash, actualHash);
+                }
+                if (stepNumber == TotalSteps) {
+                    VerifyFinalHash(actualHash);
+                }
+            } catch (ReplayException) {
+                RestoreToCurrentStep();
+                throw;
             }
 
+            CurrentStep++;
             var step = new ReplayStepResult(stepNumber, result, Engine.GetState(), actualHash);
             if (history.Count > CurrentStep) {
                 history[CurrentStep] = step;
@@ -223,13 +238,46 @@ namespace com.heynow.games {
             while (!IsComplete) {
                 results.Add(StepForward());
             }
-            if (options.VerifyHashes && !string.IsNullOrEmpty(Recording.FinalStateHash)) {
-                string actual = Engine.ComputeStateHash();
-                if (!string.Equals(actual, Recording.FinalStateHash, StringComparison.Ordinal)) {
-                    throw new ReplayHashMismatchException(TotalSteps, Recording.FinalStateHash, actual);
+            VerifyFinalHashIfComplete();
+            return results;
+        }
+
+        private static void RequireHashes(GameRecording recording) {
+            if (string.IsNullOrEmpty(recording.InitialStateHash)) {
+                throw new ReplayFormatException("Recording initialStateHash is missing.");
+            }
+            if (string.IsNullOrEmpty(recording.FinalStateHash)) {
+                throw new ReplayFormatException("Recording finalStateHash is missing.");
+            }
+            for (int i = 0; i < recording.Moves.Count; i++) {
+                if (string.IsNullOrEmpty(recording.Moves[i].StateHash)) {
+                    throw new ReplayFormatException($"Recording moves[{i}].stateHash is missing.");
                 }
             }
-            return results;
+        }
+
+        private void RestoreToCurrentStep() {
+            int step = CurrentStep;
+            Reset();
+            while (CurrentStep < step) {
+                StepForward();
+            }
+        }
+
+        private void VerifyFinalHashIfComplete() {
+            if (!IsComplete) {
+                return;
+            }
+            VerifyFinalHash(Engine.ComputeStateHash());
+        }
+
+        private void VerifyFinalHash(string actualHash) {
+            if (!options.VerifyHashes) {
+                return;
+            }
+            if (!string.Equals(actualHash, Recording.FinalStateHash, StringComparison.Ordinal)) {
+                throw new ReplayHashMismatchException(TotalSteps, Recording.FinalStateHash, actualHash, isFinal: true);
+            }
         }
     }
 }

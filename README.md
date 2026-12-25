@@ -39,7 +39,9 @@ Front ends send moves. The engine decides eating, growing, shrinking, winning, a
 
 Randomness comes from an engine-owned SplitMix64 generator (`GameRng`). Its state is part of the game state. The engine does not use `System.Random`.
 
-The existing SampleScene still has Grow and Shrink buttons. Those methods remain so that scene keeps working until the Unity playback view lands. The capsule game itself grows and shrinks from the move rules.
+The existing SampleScene still has Grow and Shrink buttons. Those methods remain so that scene keeps resizing the capsule until the Unity playback view lands. They are not part of the recorded game: if Grow or Shrink changes size, `GetRecording()` throws rather than writing a file that cannot be replayed. The capsule game itself grows and shrinks from the move rules.
+
+Every `GameEngine` starts recording in its constructor, from the opening state. There is no mid-game `StartRecording()`.
 
 ### Play, record, and replay in the console
 
@@ -57,7 +59,7 @@ Useful commands:
 - `load mygame.replay.json` to inspect a recording with `step`, `back`, `goto 3`, and `play`
 - `help`, `board`, `exit`
 
-A recording is a plain JSON file. Any front end can load it. It stores `formatVersion`, `engineVersion`, the seed, each accepted move, and a state hash after every move. Replay runs those moves through the normal engine on a new instance and reports the exact step where a hash differs. An engine version mismatch is reported; it is never ignored.
+A recording is a plain JSON file. Any front end can load it. It stores `formatVersion`, `engineVersion`, the seed, `initialStateHash`, each accepted move with its `stateHash`, and `finalStateHash`. Those hashes are required. Replay runs those moves through the normal engine on a new instance and reports the exact step where a hash differs. An engine version mismatch is reported; it is never ignored. If a step fails, the replayer stays on the last good step.
 
 `GameReplayer` is the API a UI can drive:
 

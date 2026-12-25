@@ -148,6 +148,7 @@ namespace com.heynow.games {
         private readonly State initialState;
         public DataStore<State> store;
         private GameRecording? recording;
+        private bool recordingInvalidated;
         public MoveResult? LastMove { get; private set; }
 
         public int Seed => initialState.seed;
@@ -157,7 +158,7 @@ namespace com.heynow.games {
         public GameEngine(int seed) {
             initialState = CreateInitialState(seed);
             store = new DataStore<State>(Reducers.ReduceState, initialState);
-            StartRecording();
+            BeginRecording();
         }
 
         public DataStore<State> GetStore() => store;
@@ -233,41 +234,51 @@ namespace com.heynow.games {
 
         // SampleScene still wires Grow/Shrink buttons to these methods.
         // The capsule game itself grows and shrinks from the move rules.
-        public void Grow() => store.Dispatch(new Actions.Grow());
+        // These calls are not recorded, so a size change invalidates the recording.
+        public void Grow() {
+            var before = store.GetState();
+            store.Dispatch(new Actions.Grow());
+            InvalidateRecordingIfStateChanged(before);
+        }
 
-        public void Shrink() => store.Dispatch(new Actions.Shrink());
+        public void Shrink() {
+            var before = store.GetState();
+            store.Dispatch(new Actions.Shrink());
+            InvalidateRecordingIfStateChanged(before);
+        }
 
-        public void StartRecording() {
-            var state = store.GetState();
+        public GameRecording GetRecording() {
+            if (recordingInvalidated || recording == null) {
+                throw new InvalidOperationException(
+                    "This recording is no longer valid. Grow() and Shrink() are not part of the recorded capsule game.");
+            }
+            recording.FinalStateHash = ComputeStateHash();
+            return recording;
+        }
+
+        private void BeginRecording() {
+            recordingInvalidated = false;
             recording = new GameRecording {
                 FormatVersion = GameRecording.CurrentFormatVersion,
                 EngineVersion = Version,
                 CreatedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
                 RngAlgorithm = GameRng.AlgorithmName,
-                Seed = state.seed,
+                Seed = initialState.seed,
                 BoardColumns = BoardSize,
                 BoardRows = BoardSize,
                 InitialStateHash = ComputeStateHash(initialState),
-                FinalStateHash = ComputeStateHash(state)
+                FinalStateHash = ComputeStateHash(initialState)
             };
         }
 
-        public GameRecording StopRecording() {
-            if (recording == null) {
-                throw new InvalidOperationException("No recording is in progress.");
+        private void InvalidateRecordingIfStateChanged(State before) {
+            if (recording == null || recordingInvalidated) {
+                return;
             }
-            recording.FinalStateHash = ComputeStateHash();
-            var finished = recording;
-            recording = null;
-            return finished;
-        }
-
-        public GameRecording GetRecording() {
-            if (recording == null) {
-                throw new InvalidOperationException("No recording is in progress.");
+            if (!string.Equals(ComputeStateHash(before), ComputeStateHash(), StringComparison.Ordinal)) {
+                recording = null;
+                recordingInvalidated = true;
             }
-            recording.FinalStateHash = ComputeStateHash();
-            return recording;
         }
 
         public string ComputeStateHash() => ComputeStateHash(store.GetState());

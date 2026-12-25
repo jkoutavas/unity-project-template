@@ -57,10 +57,8 @@ namespace com.heynow.games {
             for (int i = 0; i < Moves.Count; i++) {
                 var moveObj = new JObject {
                     ["direction"] = Moves[i].Direction,
+                    ["stateHash"] = Moves[i].StateHash,
                 };
-                if (!string.IsNullOrEmpty(Moves[i].StateHash)) {
-                    moveObj["stateHash"] = Moves[i].StateHash;
-                }
                 movesArr.Add(moveObj);
             }
             root["moves"] = movesArr;
@@ -119,23 +117,27 @@ namespace com.heynow.games {
             rec.BoardColumns = RequireInt(boardObj, "columns");
             rec.BoardRows = RequireInt(boardObj, "rows");
 
-            if (root.TryGetValue("initialStateHash", out var initHashTok) && initHashTok.Type == JTokenType.String) {
-                rec.InitialStateHash = initHashTok.Value<string>() ?? "";
+            rec.InitialStateHash = RequireString(root, "initialStateHash");
+            if (string.IsNullOrEmpty(rec.InitialStateHash)) {
+                throw new ReplayFormatException("Recording initialStateHash is empty.");
             }
 
             var movesArr = RequireArray(root, "moves");
             for (int i = 0; i < movesArr.Count; i++) {
                 var moveObj = AsObject(movesArr[i], $"moves[{i}]");
+                string stateHash = RequireString(moveObj, "stateHash");
+                if (string.IsNullOrEmpty(stateHash)) {
+                    throw new ReplayFormatException($"Recording moves[{i}].stateHash is empty.");
+                }
                 rec.Moves.Add(new RecordedMove {
                     Direction = RequireString(moveObj, "direction"),
-                    StateHash = moveObj.TryGetValue("stateHash", out var hashTok) && hashTok.Type == JTokenType.String
-                        ? hashTok.Value<string>() ?? ""
-                        : "",
+                    StateHash = stateHash,
                 });
             }
 
-            if (root.TryGetValue("finalStateHash", out var finHashTok) && finHashTok.Type == JTokenType.String) {
-                rec.FinalStateHash = finHashTok.Value<string>() ?? "";
+            rec.FinalStateHash = RequireString(root, "finalStateHash");
+            if (string.IsNullOrEmpty(rec.FinalStateHash)) {
+                throw new ReplayFormatException("Recording finalStateHash is empty.");
             }
 
             return rec;
