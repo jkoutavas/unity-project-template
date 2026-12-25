@@ -146,9 +146,8 @@ namespace com.heynow.games {
         }
 
         private readonly State initialState;
-        public DataStore<State> store;
-        private GameRecording? recording;
-        private bool recordingInvalidated;
+        private readonly DataStore<State> store;
+        private GameRecording recording = null!;
         public MoveResult? LastMove { get; private set; }
 
         public int Seed => initialState.seed;
@@ -160,8 +159,6 @@ namespace com.heynow.games {
             store = new DataStore<State>(Reducers.ReduceState, initialState);
             BeginRecording();
         }
-
-        public DataStore<State> GetStore() => store;
 
         public State GetState() => store.GetState();
 
@@ -232,32 +229,12 @@ namespace com.heynow.games {
         public MoveResult MoveEast() => Move(Direction.East);
         public MoveResult MoveWest() => Move(Direction.West);
 
-        // SampleScene still wires Grow/Shrink buttons to these methods.
-        // The capsule game itself grows and shrinks from the move rules.
-        // These calls are not recorded, so a size change invalidates the recording.
-        public void Grow() {
-            var before = store.GetState();
-            store.Dispatch(new Actions.Grow());
-            InvalidateRecordingIfStateChanged(before);
-        }
-
-        public void Shrink() {
-            var before = store.GetState();
-            store.Dispatch(new Actions.Shrink());
-            InvalidateRecordingIfStateChanged(before);
-        }
-
         public GameRecording GetRecording() {
-            if (recordingInvalidated || recording == null) {
-                throw new InvalidOperationException(
-                    "This recording is no longer valid. Grow() and Shrink() are not part of the recorded capsule game.");
-            }
             recording.FinalStateHash = ComputeStateHash();
             return recording;
         }
 
         private void BeginRecording() {
-            recordingInvalidated = false;
             recording = new GameRecording {
                 FormatVersion = GameRecording.CurrentFormatVersion,
                 EngineVersion = Version,
@@ -269,16 +246,6 @@ namespace com.heynow.games {
                 InitialStateHash = ComputeStateHash(initialState),
                 FinalStateHash = ComputeStateHash(initialState)
             };
-        }
-
-        private void InvalidateRecordingIfStateChanged(State before) {
-            if (recording == null || recordingInvalidated) {
-                return;
-            }
-            if (!string.Equals(ComputeStateHash(before), ComputeStateHash(), StringComparison.Ordinal)) {
-                recording = null;
-                recordingInvalidated = true;
-            }
         }
 
         public string ComputeStateHash() => ComputeStateHash(store.GetState());
@@ -410,22 +377,15 @@ namespace com.heynow.games {
             }
         }
 
-        public class Actions {
+        // Private so outside code cannot dispatch actions that skip Move() and its recording.
+        private class Actions {
             public class Move : Actions { public Direction direction; }
-            public class Grow : Actions { }
-            public class Shrink : Actions { }
         }
 
         public static class Reducers {
             public static State ReduceState(State previousState, object action) {
                 if (action is Actions.Move move) {
                     return ReduceMove(previousState, move.direction);
-                }
-                if (action is Actions.Grow && previousState.size < WinSize) {
-                    return Copy(previousState, size: previousState.size + 1);
-                }
-                if (action is Actions.Shrink && previousState.size > 1) {
-                    return Copy(previousState, size: previousState.size - 1);
                 }
                 return previousState;
             }
@@ -485,19 +445,6 @@ namespace com.heynow.games {
                     rngState);
             }
 
-            private static State Copy(State previousState, int size) {
-                return new State(
-                    size,
-                    previousState.x,
-                    previousState.y,
-                    previousState.foodX,
-                    previousState.foodY,
-                    previousState.movesWithoutFood,
-                    previousState.moveCount,
-                    previousState.status,
-                    previousState.seed,
-                    previousState.rngState);
-            }
         }
     }
 }

@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/CapsuleScene.unity
+    guid: 6c7569f8bdab842edb00d8be0ffee426
   m_configObjects: {}
