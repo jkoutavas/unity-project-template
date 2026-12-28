@@ -1,6 +1,6 @@
 # unity-project-template
 
-_Last updated December 25th, 2026_
+_Last updated December 28th, 2026_
 
 A Unity project template for Heynow Games.
 
@@ -17,7 +17,7 @@ Have a look at the merged PR descriptions for some further details about these f
 
 ## Capsule example
 
-The engine is a tiny capsule game used to exercise recording and playback. The Unity scene `Project/Assets/Scenes/CapsuleScene.unity` plays the game and plays recordings back with a transport bar. It uses the same recording format and the same step-based replayer as the console, so it is a small place to work out how playback should look before it lands in Orbception.
+The engine is a tiny capsule game used to exercise recording and playback. The Unity scene `Project/Assets/Scenes/CapsuleScene.unity` plays the game and plays recordings back with a transport bar. It uses the same recording format and the same step-based replayer as the console, so it is a small place to work out how playback should look before it lands in a full game.
 
 **Start every new match with a new engine instance, never a reused one.** Call `new GameEngine()` or `new GameEngine(seed)` for each match. Replay also constructs its own fresh engine from the recorded seed.
 
