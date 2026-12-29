@@ -3,6 +3,13 @@ name: test
 on:
   pull_request:
     branches: [ "main" ]
+    paths:
+      - '**.cs'
+      - '**.csproj'
+      - '.editorconfig'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/test.yml'
 
 concurrency:
   group: test-${{ github.ref }}
@@ -16,21 +23,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        # GameEngine/test and Console still target net6.0. SDK 6 is no longer
-        # preinstalled on current GitHub-hosted runners, so install it explicitly.
-        dotnet-version: '6.0.x'
-    - name: Restore NuGet cache
-      uses: actions/cache@v4
-      with:
-        path: ~/.nuget/packages
-        key: nuget-${{ runner.os }}-${{ hashFiles('GameEngine/**/*.csproj', 'Console/*.csproj') }}
-        restore-keys: |
-          nuget-${{ runner.os }}-
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Test
-      run: dotnet test --no-restore
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore NuGet cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('GameEngine/**/*.csproj', 'Console/*.csproj', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Test GameEngine
+        run: dotnet test --no-restore
+      - name: Build Console
+        working-directory: ./Console
+        run: dotnet build

@@ -1,16 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<PropertyGroup>
-		<OutputType>Exe</OutputType>
-		<TargetFramework>net6.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-	</PropertyGroup>
-	<ItemGroup>
-		<Compile Include="../GameEngine/src/*.cs" Link="%(Filename)%(Extension)" />
-	</ItemGroup>
-	<ItemGroup>
-		<PackageReference Include="com.csutil.cscore" Version="*" />
-		<!-- https://www.nuget.org/packages/Newtonsoft.Json -->
-		<PackageReference Include="Newtonsoft.Json" Version="*" />
-	</ItemGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../GameEngine/src/*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="com.csutil.cscore" Version="1.20.7" />
+    <!-- Override vulnerable transitive versions pulled in by com.csutil.cscore -->
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
+    <PackageReference Include="Magick.NET.Core" Version="14.17.2" />
+    <PackageReference Include="Zio" Version="0.22.2" />
+    <!-- https://www.nuget.org/packages/Newtonsoft.Json -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
 </Project>
