@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -43,15 +44,25 @@ namespace com.heynow.project {
         float copiedTimer;
 
         Camera cam = null!;
-        Font font = null!;
-        Text statusText = null!, messageText = null!, bannerText = null!;
+        TextMeshProUGUI statusText = null!, messageText = null!, bannerText = null!;
         Image banner = null!;
         Button replayButton = null!, copyButton = null!, newGameButton = null!;
         Button[] directionButtons = null!;
         GameObject transport = null!;
         Button playPauseButton = null!, speedButton = null!;
-        Text playPauseLabel = null!, speedLabel = null!, moveText = null!, stepText = null!, replayMessageText = null!;
+        TextMeshProUGUI playPauseLabel = null!, speedLabel = null!, moveText = null!, stepText = null!, replayMessageText = null!;
         Slider scrubber = null!;
+
+        /// <summary>
+        /// Optional test seam: when set, <see cref="NewGame"/> creates a deterministic
+        /// engine with this seed. Always clear via <see cref="ResetTestState"/> in TearDown.
+        /// </summary>
+        public static int? ForceSeedForTesting { get; set; }
+
+        /// <summary>Resets all static test seams to their production defaults.</summary>
+        public static void ResetTestState() {
+            ForceSeedForTesting = null;
+        }
 
         public bool IsReplaying => replay != null;
         public GameEngine LiveEngine => live;
@@ -67,7 +78,6 @@ namespace com.heynow.project {
             cam.transform.position = new Vector3(0f, 0f, -10f);
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Paper;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             board = new BoardView(new Vector3(-3.1f, 0.35f, 0f));
             BuildUi();
@@ -105,7 +115,7 @@ namespace com.heynow.project {
             if (replay != null) {
                 return;
             }
-            live = new GameEngine();
+            live = ForceSeedForTesting.HasValue ? new GameEngine(ForceSeedForTesting.Value) : new GameEngine();
             liveMessage = "";
             board.Show(live.GetState());
         }
@@ -379,7 +389,7 @@ namespace com.heynow.project {
             copyLabel.text = copiedMessage == "" ? "Copy Game State" : copiedMessage;
         }
 
-        Text copyLabel = null!, keysHint = null!, howToPlayText = null!;
+        TextMeshProUGUI copyLabel = null!, keysHint = null!, howToPlayText = null!;
 
         void BuildUi() {
             if (FindFirstObjectByType<EventSystem>() == null) {
@@ -398,8 +408,11 @@ namespace com.heynow.project {
             var root = canvasGo.transform;
 
 
-            var title = MakeText("Title", root, "Capsule", 52, Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            var title = UiTextFactory.CreateText(root, "Title", 52f, Ink, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, "Capsule");
             Place(title.rectTransform, 40f, -20f, 400f, 70f, top: true);
+
+            var versionText = UiTextFactory.CreateText(root, "Version", 20f, new Color(0.35f, 0.38f, 0.44f), TextAlignmentOptions.MidlineLeft, FontStyles.Normal, "v" + Application.version);
+            Place(versionText.rectTransform, 250f, -38f, 180f, 36f, top: true);
 
             banner = MakeImage("Replay banner", root, ReplayColor);
             var bannerRt = banner.rectTransform;
@@ -408,14 +421,14 @@ namespace com.heynow.project {
             bannerRt.pivot = new Vector2(0.5f, 1f);
             bannerRt.anchoredPosition = Vector2.zero;
             bannerRt.sizeDelta = new Vector2(0f, 84f);
-            bannerText = MakeText("Replay banner text", banner.transform, "REPLAY", 46, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            bannerText = UiTextFactory.CreateText(banner.transform, "Replay banner text", 46f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold, "REPLAY");
             Stretch(bannerText.rectTransform);
 
             // Right-hand panel.
-            statusText = MakeText("Status", root, "", 34, Ink, TextAnchor.UpperLeft, FontStyle.Bold);
+            statusText = UiTextFactory.CreateText(root, "Status", 34f, Ink, TextAlignmentOptions.TopLeft, FontStyles.Bold, "");
             Place(statusText.rectTransform, 960f, -120f, 450f, 160f, top: true);
 
-            messageText = MakeText("Message", root, "", 34, WarnColor, TextAnchor.UpperLeft, FontStyle.Bold);
+            messageText = UiTextFactory.CreateText(root, "Message", 34f, WarnColor, TextAlignmentOptions.TopLeft, FontStyles.Bold, "");
             Place(messageText.rectTransform, 960f, -290f, 450f, 110f, top: true);
 
             directionButtons = new[] {
@@ -425,16 +438,16 @@ namespace com.heynow.project {
                 MakeButton("Right", root, "Right", 1180f, -520f, 110f, 90f, MoveEast, ButtonColor),
             };
             // Short how-to under the board, live play only.
-            howToPlayText = MakeText("How to play", root, HowToPlayText(), 28, Ink, TextAnchor.UpperLeft, FontStyle.Normal);
+            howToPlayText = UiTextFactory.CreateText(root, "How to play", 28f, Ink, TextAlignmentOptions.TopLeft, FontStyles.Normal, HowToPlayText());
             Place(howToPlayText.rectTransform, 110f, -700f, 820f, 190f, top: true);
 
-            keysHint = MakeText("Keys hint", root, "Arrow keys or WASD", 26, Ink, TextAnchor.MiddleCenter, FontStyle.Normal);
+            keysHint = UiTextFactory.CreateText(root, "Keys hint", 26f, Ink, TextAlignmentOptions.Center, FontStyles.Normal, "Arrow keys or WASD");
             Place(keysHint.rectTransform, 940f, -615f, 350f, 36f, top: true);
 
             newGameButton = MakeButton("New Game", root, "New Game", 940f, -670f, 200f, 76f, NewGame, ButtonColor).GetComponent<Button>();
             replayButton = MakeButton("Replay", root, "Replay", 1160f, -670f, 200f, 76f, StartReplay, ReplayColor).GetComponent<Button>();
             copyButton = MakeButton("Copy", root, "Copy Game State", 940f, -760f, 270f, 76f, CopyGameState, ButtonColor).GetComponent<Button>();
-            copyLabel = copyButton.GetComponentInChildren<Text>();
+            copyLabel = copyButton.GetComponentInChildren<TextMeshProUGUI>();
             MakeButton("Paste", root, "Paste Replay", 1220f, -760f, 190f, 76f, PasteReplay, ReplayColor);
 
             BuildTransport(root);
@@ -451,22 +464,22 @@ namespace com.heynow.project {
             transport = bar.gameObject;
 
             playPauseButton = MakeButton("PlayPause", bar.transform, "Play", 30f, 136f, 150f, 72f, TogglePlay, ReplayColor).GetComponent<Button>();
-            playPauseLabel = playPauseButton.GetComponentInChildren<Text>();
+            playPauseLabel = playPauseButton.GetComponentInChildren<TextMeshProUGUI>();
             MakeButton("StepBack", bar.transform, "Step Back", 195f, 136f, 170f, 72f, StepBack, ButtonColor);
             MakeButton("StepForward", bar.transform, "Step Forward", 380f, 136f, 200f, 72f, StepForward, ButtonColor);
             speedButton = MakeButton("Speed", bar.transform, "Speed 1x", 595f, 136f, 180f, 72f, NextSpeed, ButtonColor).GetComponent<Button>();
-            speedLabel = speedButton.GetComponentInChildren<Text>();
+            speedLabel = speedButton.GetComponentInChildren<TextMeshProUGUI>();
             MakeButton("Exit", bar.transform, "Exit Replay", 1210f, 136f, 200f, 72f, ExitReplay, new Color(0.55f, 0.12f, 0.12f));
 
-            moveText = MakeText("Move counter", bar.transform, "", 32, Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            moveText = UiTextFactory.CreateText(bar.transform, "Move counter", 32f, Ink, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, "");
             PlaceBottomLeft(moveText.rectTransform, 795f, 124f, 400f, 44f);
-            stepText = MakeText("Step description", bar.transform, "", 28, Ink, TextAnchor.MiddleLeft, FontStyle.Normal);
+            stepText = UiTextFactory.CreateText(bar.transform, "Step description", 28f, Ink, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, "");
             PlaceBottomLeft(stepText.rectTransform, 795f, 82f, 410f, 40f);
 
             scrubber = MakeSlider(bar.transform, 30f, 22f, 1380f, 34f);
             scrubber.onValueChanged.AddListener(v => ScrubTo(Mathf.RoundToInt(v)));
 
-            replayMessageText = MakeText("Replay message", root, "", 30, Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            replayMessageText = UiTextFactory.CreateText(root, "Replay message", 30f, Ink, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, "");
             PlaceBottomLeft(replayMessageText.rectTransform, 960f, 300f, 450f, 120f);
         }
 
@@ -479,22 +492,6 @@ namespace com.heynow.project {
             image.color = color;
             image.raycastTarget = false;
             return image;
-        }
-
-        Text MakeText(string name, Transform parent, string text, int size, Color color, TextAnchor anchor, FontStyle style) {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var t = go.GetComponent<Text>();
-            t.font = font;
-            t.text = text;
-            t.fontSize = size;
-            t.color = color;
-            t.alignment = anchor;
-            t.fontStyle = style;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            return t;
         }
 
         Button MakeButton(string name, Transform parent, string label, float x, float y, float w, float h, UnityEngine.Events.UnityAction onClick, Color color) {
@@ -512,7 +509,7 @@ namespace com.heynow.project {
             } else {
                 Place(go.GetComponent<RectTransform>(), x, y, w, h, top: true);
             }
-            var text = MakeText("Label", go.transform, label, 30, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var text = UiTextFactory.CreateText(go.transform, "Label", 30f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold, label);
             Stretch(text.rectTransform);
             return button;
         }
