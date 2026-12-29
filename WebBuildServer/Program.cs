@@ -22,7 +22,17 @@ for (int i = 0; i < args.Length; i++)
     }
 }
 
-webBuildPath = Path.GetFullPath(webBuildPath ?? Path.Combine(Directory.GetCurrentDirectory(), "Project", "WebBuild"));
+string rawPath = webBuildPath ?? Path.Combine("Project", "WebBuild");
+string candidate = Path.GetFullPath(rawPath);
+if (!Directory.Exists(candidate) && !Path.IsPathRooted(rawPath))
+{
+    string parentCandidate = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", rawPath));
+    if (Directory.Exists(parentCandidate))
+    {
+        candidate = parentCandidate;
+    }
+}
+webBuildPath = candidate;
 if (!Directory.Exists(webBuildPath))
 {
     Console.Error.WriteLine("WebGL build directory not found: " + webBuildPath);
