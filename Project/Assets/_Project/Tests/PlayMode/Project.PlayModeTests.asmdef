@@ -1,0 +1,26 @@
+{
+    "name": "Project.PlayModeTests",
+    "rootNamespace": "com.heynow.project.Tests.PlayMode",
+    "references": [
+        "Project.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "GameEngine.dll",
+        "Newtonsoft.Json.dll",
+        "cscore.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
