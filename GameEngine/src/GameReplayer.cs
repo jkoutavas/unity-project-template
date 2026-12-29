@@ -64,7 +64,7 @@ namespace com.heynow.games {
         /// GameEngine.Version throws ReplayVersionMismatchException. When true, loading
         /// is allowed and GameReplayer.EngineVersionMismatch is set so callers can surface it.
         /// </summary>
-        public bool AllowEngineVersionMismatch { get; set; } = false;
+        public bool AllowEngineVersionMismatch { get; set; }
 
         /// <summary>
         /// When true (default), verifies initialStateHash and every move's stateHash checkpoint.

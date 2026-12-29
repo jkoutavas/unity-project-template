@@ -1,0 +1,10 @@
+<Project>
+  <!-- Apply shared .NET analyzer, nullable, and warning settings to all .NET projects,
+       without leaking into IDE-generated Unity project files under Project/. -->
+  <PropertyGroup Condition="!$([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\', '/').Contains('/Project'))">
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

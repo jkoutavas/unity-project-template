@@ -14,13 +14,14 @@ Console.WriteLine("Start every new match with a new engine instance, never a reu
 Console.WriteLine("Type 'help' for commands. Type 'exit' or Ctrl-C to exit.");
 Console.WriteLine();
 
-new Runtime();
+new Runtime().Run();
 
-class Runtime {
+sealed class Runtime {
+    static readonly char[] SplitChars = { ' ' };
     GameEngine game = new GameEngine();
     GameReplayer? replayer;
 
-    public Runtime() {
+    public void Run() {
         PrintBoard(game.GetState(), game.Seed, "Live match");
         while (true) {
             Console.ForegroundColor = ConsoleColor.DarkGreen;
@@ -50,7 +51,7 @@ class Runtime {
     }
 
     void Handle(string input) {
-        var parts = input.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var parts = input.Split(SplitChars, StringSplitOptions.RemoveEmptyEntries);
         var cmd = parts[0].ToLowerInvariant();
 
         if (replayer != null && HandleReplay(cmd, parts)) {

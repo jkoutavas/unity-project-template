@@ -77,3 +77,6 @@ Assets/_Project/Plugins
 # TextMesh Pro Examples & Extras (optional samples, not used by the template)
 /[Aa]ssets/TextMesh Pro/Examples & Extras/
 /[Aa]ssets/TextMesh Pro/Examples & Extras.meta
+
+# WebGL build output
+/[Ww]eb[Bb]uild/

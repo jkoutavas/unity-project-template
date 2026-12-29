@@ -336,7 +336,7 @@ namespace com.heynow.games {
             throw new InvalidOperationException("No empty square available for food.");
         }
 
-        private MoveResult Rejected(Direction direction, State state, string reason) {
+        private static MoveResult Rejected(Direction direction, State state, string reason) {
             return new MoveResult(
                 false,
                 reason,
@@ -379,7 +379,7 @@ namespace com.heynow.games {
 
         // Private so outside code cannot dispatch actions that skip Move() and its recording.
         private class Actions {
-            public class Move : Actions { public Direction direction; }
+            public sealed class Move : Actions { public Direction direction; }
         }
 
         public static class Reducers {
