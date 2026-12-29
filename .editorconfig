@@ -67,3 +67,7 @@ dotnet_diagnostic.CA2263.severity = none
 # C#-only codebase; IGameRng.Next(int) intentionally mirrors System.Random.Next(int)
 # ('Next' is only a reserved keyword in VB.NET).
 dotnet_diagnostic.CA1716.severity = none
+
+[**/*Tests.cs]
+# xUnit test method names conventionally use Scenario_ExpectedResult underscores.
+dotnet_diagnostic.CA1707.severity = none

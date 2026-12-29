@@ -6,6 +6,7 @@ on:
     paths:
       - '**.cs'
       - '**.csproj'
+      - '**.sln'
       - '.editorconfig'
       - 'Directory.Build.props'
       - 'global.json'
@@ -14,10 +15,6 @@ on:
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: ./GameEngine/test
 
 jobs:
   test:
@@ -32,13 +29,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('GameEngine/**/*.csproj', 'Console/*.csproj', 'global.json') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('GameEngine/**/*.csproj', 'Console/*.csproj', 'WebBuildServer*/*.csproj', 'global.json') }}
           restore-keys: |
             nuget-${{ runner.os }}-
       - name: Restore dependencies
-        run: dotnet restore
-      - name: Test GameEngine
-        run: dotnet test --no-restore
-      - name: Build Console
-        working-directory: ./Console
-        run: dotnet build
+        run: dotnet restore unity-project-template.sln
+      - name: Build solution
+        run: dotnet build unity-project-template.sln --no-restore
+      - name: Run tests
+        run: dotnet test unity-project-template.sln --no-build
