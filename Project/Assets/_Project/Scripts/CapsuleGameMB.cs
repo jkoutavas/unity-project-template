@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using com.heynow.games;
 
@@ -129,17 +131,17 @@ namespace com.heynow.project {
         }
 
         void ReadLiveKeys() {
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MoveNorth();
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MoveSouth();
-            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) MoveWest();
-            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) MoveEast();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.UpArrow) || ProjectInput.WasKeyPressedThisFrame(Key.W)) MoveNorth();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.DownArrow) || ProjectInput.WasKeyPressedThisFrame(Key.S)) MoveSouth();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.LeftArrow) || ProjectInput.WasKeyPressedThisFrame(Key.A)) MoveWest();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.RightArrow) || ProjectInput.WasKeyPressedThisFrame(Key.D)) MoveEast();
         }
 
         void ReadReplayKeys() {
-            if (Input.GetKeyDown(KeyCode.Space)) TogglePlay();
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) StepBack();
-            if (Input.GetKeyDown(KeyCode.RightArrow)) StepForward();
-            if (Input.GetKeyDown(KeyCode.Escape)) ExitReplay();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.Space)) TogglePlay();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.LeftArrow)) StepBack();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.RightArrow)) StepForward();
+            if (ProjectInput.WasKeyPressedThisFrame(Key.Escape)) ExitReplay();
         }
 
         // ---------- Replay ----------
@@ -381,7 +383,7 @@ namespace com.heynow.project {
 
         void BuildUi() {
             if (FindFirstObjectByType<EventSystem>() == null) {
-                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
 
             var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
